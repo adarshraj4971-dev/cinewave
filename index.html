@@ -7,6 +7,7 @@
     <meta name="description" content="Discover your next favorite story on Cinewave.">
     <title>Cinewave — Stories worth staying in for</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
@@ -147,9 +148,32 @@
       </div>
     </dialog>
 
-    <dialog class="watch-dialog form-dialog" id="auth-dialog" aria-labelledby="auth-title">
+    <dialog class="watch-dialog form-dialog auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
       <button class="dialog-close" type="button" aria-label="Close dialog">×</button>
-      <div class="dialog-copy">
+      <section class="auth-showcase" aria-label="Discover original Cinewave stories">
+        <p class="auth-showcase-eyebrow">CINEWAVE ORIGINALS</p>
+        <div class="auth-poster-stack" aria-hidden="true">
+          <figure class="auth-poster auth-poster-left">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=600&amp;q=85" alt="" loading="lazy">
+            <figcaption>The Dreamer</figcaption>
+          </figure>
+          <figure class="auth-poster auth-poster-center">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&amp;fit=crop&amp;w=600&amp;q=85" alt="" loading="lazy">
+            <figcaption>Wild Current</figcaption>
+          </figure>
+          <figure class="auth-poster auth-poster-right">
+            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&amp;fit=crop&amp;w=600&amp;q=85" alt="" loading="lazy">
+            <figcaption>Quiet Orbit</figcaption>
+          </figure>
+        </div>
+        <div class="auth-showcase-copy">
+          <p class="section-overline">YOUR NEXT STORY STARTS HERE</p>
+          <h3>Meet a whole new world.</h3>
+          <p>Fresh characters. Unforgettable journeys. All in one place.</p>
+        </div>
+        <div class="auth-showcase-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </section>
+      <div class="dialog-copy auth-form-panel">
         <p class="section-overline">YOUR CINEWAVE ACCOUNT</p>
         <h2 id="auth-title">Welcome back.</h2>
         <p id="auth-hint">Sign in to save titles to your personal list.</p>
