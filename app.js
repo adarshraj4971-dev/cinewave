@@ -19,6 +19,7 @@ const authDialog = document.querySelector("#auth-dialog");
 const titleDialog = document.querySelector("#title-dialog");
 const adminDialog = document.querySelector("#admin-dialog");
 const authForm = document.querySelector("#auth-form");
+const googleAuthButton = document.querySelector("#google-auth-button");
 const titleForm = document.querySelector("#title-form");
 const authMessage = document.querySelector("#auth-message");
 const titleMessage = document.querySelector("#title-message");
@@ -302,6 +303,13 @@ function openAuth(mode) {
   openDialog(authDialog);
 }
 
+function getAuthRedirectUrl() {
+  const redirectUrl = new URL(window.location.href);
+  redirectUrl.search = "";
+  redirectUrl.hash = "";
+  return redirectUrl.href;
+}
+
 function setAuthMode(mode) {
   authMode = mode;
   const isSignup = mode === "signup";
@@ -437,7 +445,11 @@ async function handleAuthSubmit(event) {
   const email = document.querySelector("#auth-email").value.trim();
   const password = document.querySelector("#auth-password").value;
   const result = authMode === "signup"
-    ? await client.auth.signUp({ email, password })
+    ? await client.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: getAuthRedirectUrl() },
+    })
     : await client.auth.signInWithPassword({ email, password });
 
   if (result.error) {
@@ -445,12 +457,22 @@ async function handleAuthSubmit(event) {
     return;
   }
   if (authMode === "signup" && !result.data.session) {
-    showFormMessage(authMessage, "Account created. Check your email to confirm it, then sign in.", "success");
+    showFormMessage(authMessage, "Account created. Open the confirmation link in your email to return to Cinewave.", "success");
     return;
   }
   authDialog.close();
   showFormMessage(authMessage, "");
   await refreshAccount();
+}
+
+async function handleGoogleSignIn() {
+  const { error } = await client.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: getAuthRedirectUrl() },
+  });
+  if (error) {
+    showFormMessage(authMessage, describeError(error, "Could not sign in with Google."));
+  }
 }
 
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
@@ -530,6 +552,9 @@ document.querySelector("#admin-open-button").addEventListener("click", () => ope
 document.querySelector("#auth-mode-toggle").addEventListener("click", () => {
   setAuthMode(authMode === "signin" ? "signup" : "signin");
 });
+googleAuthButton.addEventListener("click", () => {
+  if (client) void handleGoogleSignIn();
+});
 document.querySelector("#auth-form").addEventListener("submit", (event) => {
   void handleAuthSubmit(event);
 });
@@ -565,6 +590,7 @@ if (!client) {
   resultsCount.textContent = "Database setup required";
   document.querySelector("#auth-button").disabled = true;
   document.querySelector("#create-account-button").disabled = true;
+  googleAuthButton.disabled = true;
   favoritesToggle.disabled = true;
 } else {
   client.auth.onAuthStateChange(() => {
