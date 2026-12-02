@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090d">
+    <meta name="description" content="Discover your next favorite story on Cinewave.">
+    <title>Cinewave — Stories worth staying in for</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="supabase-config.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="Cinewave home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>CINEWAVE</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link is-active" href="#home">Home</a>
+        <a class="nav-link" href="#browse">Explore</a>
+        <a class="nav-link" href="#browse" data-filter-link="series">Series</a>
+        <a class="nav-link" href="#browse" data-filter-link="film">Films</a>
+      </nav>
+      <div class="header-actions">
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <input id="search-input" type="search" placeholder="Search titles..." aria-label="Search titles">
+          <kbd>/</kbd>
+        </label>
+        <button class="button button-secondary auth-button" id="auth-button" type="button">Sign in</button>
+        <button class="button button-primary auth-button join-button" id="create-account-button" type="button" aria-label="Create an account" hidden>Create account</button>
+        <button class="button button-secondary admin-button" id="admin-open-button" type="button" hidden>Manage titles</button>
+      </div>
+    </header>
+
+    <div class="app-status" id="app-status" role="status" aria-live="polite" hidden></div>
+
+    <main>
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <div class="hero-art" id="hero-art" role="img" aria-label="Mountain landscape"></div>
+        <div class="hero-vignette"></div>
+        <div class="hero-content">
+          <p class="eyebrow"><span class="eyebrow-line"></span> CINEWAVE ORIGINAL</p>
+          <p class="hero-kicker" id="hero-kicker">FEATURED TITLE</p>
+          <h1 id="hero-title">Stories<br>worth <span>staying for.</span></h1>
+          <p class="hero-description" id="hero-description">Sign in to discover stories picked just for you.</p>
+          <div class="hero-meta" id="hero-meta" hidden>
+            <span class="rating" id="hero-rating"></span>
+            <span id="hero-year"></span>
+            <span class="maturity" id="hero-maturity"></span>
+          </div>
+          <div class="hero-buttons">
+            <button class="button button-primary" id="hero-watch" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg>
+              View details
+            </button>
+            <a class="button button-secondary" href="#browse">Explore titles <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hero-index"><span>01</span><i></i><span>01</span></div>
+        <a class="scroll-cue" href="#browse"><span></span> SCROLL TO EXPLORE</a>
+      </section>
+
+      <section class="browse-section" id="browse" aria-labelledby="section-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-overline">YOUR NEXT OBSESSION</p>
+            <h2 id="section-title">Stories to get lost in<span>.</span></h2>
+          </div>
+          <button class="text-button" id="favorites-toggle" type="button" aria-pressed="false">
+            <span aria-hidden="true">♡</span> My list
+          </button>
+        </div>
+        <div class="filter-row" role="group" aria-label="Filter titles">
+          <button class="filter-chip is-selected" type="button" data-genre="all">For you</button>
+          <button class="filter-chip" type="button" data-genre="Drama">Drama</button>
+          <button class="filter-chip" type="button" data-genre="Sci-Fi">Sci-fi</button>
+          <button class="filter-chip" type="button" data-genre="Thriller">Thriller</button>
+          <button class="filter-chip" type="button" data-genre="Adventure">Adventure</button>
+          <span class="results-count" id="results-count" aria-live="polite"></span>
+        </div>
+        <div class="movie-grid" id="movie-grid" aria-live="polite"></div>
+        <p class="empty-state" id="empty-state" hidden>No titles found. Try another search or filter.</p>
+        <button class="button button-secondary load-more-button" id="load-more-button" type="button" hidden>Load more</button>
+      </section>
+
+      <section class="membership-banner" aria-label="Cinewave">
+        <div>
+          <p class="section-overline">GOOD STORIES. NO COMMITMENT.</p>
+          <h2>Your next favorite is just a play away.</h2>
+        </div>
+        <a class="button button-primary" href="#browse">Find your story <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-small" href="#home"><span class="brand-mark" aria-hidden="true">C</span><span>CINEWAVE</span></a>
+      <p>Made for the love of a good story.</p>
+      <span>© <span id="current-year"></span> Cinewave</span>
+    </footer>
+
+    <dialog class="watch-dialog" id="title-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" type="button" aria-label="Close dialog">×</button>
+      <div class="dialog-art" id="dialog-art" aria-hidden="true"></div>
+      <div class="dialog-copy">
+        <p class="section-overline" id="dialog-kicker">CINEWAVE TITLE</p>
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-description"></p>
+        <div class="dialog-meta" id="dialog-meta"></div>
+        <button class="button button-primary dialog-done" type="button">Close</button>
+      </div>
+    </dialog>
+
+    <dialog class="watch-dialog form-dialog" id="auth-dialog" aria-labelledby="auth-title">
+      <button class="dialog-close" type="button" aria-label="Close dialog">×</button>
+      <div class="dialog-copy">
+        <p class="section-overline">YOUR CINEWAVE ACCOUNT</p>
+        <h2 id="auth-title">Welcome back.</h2>
+        <p id="auth-hint">Sign in to save titles to your personal list.</p>
+        <form class="dialog-form" id="auth-form">
+          <label>Email address<input id="auth-email" type="email" autocomplete="email" required></label>
+          <label>Password<input id="auth-password" type="password" minlength="8" autocomplete="current-password" required></label>
+          <p class="form-message" id="auth-message" role="status" aria-live="polite"></p>
+          <button class="button button-primary" id="auth-submit" type="submit">Sign in</button>
+        </form>
+        <button class="text-button auth-mode-toggle" id="auth-mode-toggle" type="button">New here? Create an account</button>
+      </div>
+    </dialog>
+
+    <dialog class="watch-dialog form-dialog admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
+      <button class="dialog-close" type="button" aria-label="Close dialog">×</button>
+      <div class="dialog-copy">
+        <p class="section-overline">ADMIN CONSOLE</p>
+        <h2 id="admin-title">Add a title.</h2>
+        <form class="dialog-form" id="title-form">
+          <input id="title-id" type="hidden">
+          <label>Title name<input id="title-name" maxlength="120" required></label>
+          <label>Short description<textarea id="title-synopsis" rows="3" maxlength="1200"></textarea></label>
+          <div class="form-columns">
+            <label>Genre<input id="title-genre" maxlength="40" placeholder="Drama" required></label>
+            <label>Type<select id="title-type"><option value="film">Film</option><option value="series">Series</option></select></label>
+          </div>
+          <div class="form-columns">
+            <label>Release year<input id="title-year" type="number" min="1888" max="2100" required></label>
+            <label>Rating (0–10)<input id="title-rating" type="number" min="0" max="10" step="0.1"></label>
+          </div>
+          <label>Poster image URL<input id="title-poster" type="url" placeholder="https://..." required></label>
+          <label>Hero image URL<input id="title-hero" type="url" placeholder="https://..."></label>
+          <label>Maturity rating<input id="title-maturity" maxlength="12" value="13+"></label>
+          <label class="checkbox-label"><input id="title-published" type="checkbox" checked> Publish this title</label>
+          <label class="checkbox-label"><input id="title-featured" type="checkbox"> Feature on homepage</label>
+          <p class="form-message" id="title-message" role="status" aria-live="polite"></p>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Save title</button>
+            <button class="button button-danger" id="delete-title-button" type="button" hidden>Delete title</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+  </body>
+</html>
