@@ -15,17 +15,48 @@
     <script src="app.js" defer></script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="#home" aria-label="Cinewave home">
+    <aside class="sidebar" aria-label="Cinewave navigation">
+      <a class="brand sidebar-brand" href="#home" aria-label="Cinewave home">
         <span class="brand-mark" aria-hidden="true">C</span>
         <span>CINEWAVE</span>
       </a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a class="nav-link is-active" href="#home">Home</a>
-        <a class="nav-link" href="#browse">Explore</a>
-        <a class="nav-link" href="#browse" data-filter-link="series">Series</a>
-        <a class="nav-link" href="#browse" data-filter-link="film">Films</a>
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <a class="nav-link is-active" href="#home" title="Home" aria-label="Home" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg>
+          <span class="nav-label">Home</span>
+        </a>
+        <button class="nav-link nav-action" id="sidebar-search" type="button" title="Search" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <span class="nav-label">Search</span>
+        </button>
+        <a class="nav-link" href="#browse" data-filter-link="series" title="TV" aria-label="TV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"></rect><path d="M8 22h8m-4-4v4"></path></svg>
+          <span class="nav-label">TV</span>
+        </a>
+        <a class="nav-link" href="#browse" data-filter-link="film" title="Movies" aria-label="Movies">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"></path></svg>
+          <span class="nav-label">Movies</span>
+        </a>
+        <a class="nav-link" href="#browse" data-genre-link="Sports" title="Sports" aria-label="Sports">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="5" r="2"></circle><path d="m12 10 3-2 3 2 2 4m-8-4-3 3-3 1m8-4 1 5-4 2-2 4m5-6 4 2 2 4"></path></svg>
+          <span class="nav-label">Sports</span>
+        </a>
+        <a class="nav-link" href="#browse" data-genre-link="Sparks" title="Sparks" aria-label="Sparks">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8z"></path><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>
+          <span class="nav-label">Sparks</span>
+        </a>
+        <a class="nav-link" href="#browse" title="Categories" aria-label="Categories">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg>
+          <span class="nav-label">Categories</span>
+        </a>
+        <button class="nav-link nav-action" id="sidebar-my-space" type="button" title="My Space" aria-label="My Space">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="9" r="3"></circle><path d="M6.5 19a6 6 0 0 1 11 0"></path></svg>
+          <span class="nav-label">My Space</span>
+        </button>
       </nav>
+    </aside>
+
+    <header class="site-header">
       <div class="header-actions">
         <label class="search-box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
@@ -122,13 +153,7 @@
         <p class="section-overline">YOUR CINEWAVE ACCOUNT</p>
         <h2 id="auth-title">Welcome back.</h2>
         <p id="auth-hint">Sign in to save titles to your personal list.</p>
-        <form class="dialog-form" id="auth-form">
-          <label>Email address<input id="auth-email" type="email" autocomplete="email" required></label>
-          <label>Password<input id="auth-password" type="password" minlength="8" autocomplete="current-password" required></label>
-          <p class="form-message" id="auth-message" role="status" aria-live="polite"></p>
-          <button class="button button-primary" id="auth-submit" type="submit">Sign in</button>
-        </form>
-        <div class="auth-divider" aria-hidden="true"><span>or</span></div>
+        <p class="form-message" id="google-auth-message" role="status" aria-live="polite"></p>
         <button class="button oauth-button" id="google-auth-button" type="button">
           <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
             <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.7-4.1 6.1l6.7 5.2c3.9-3.6 6-8.8 6-15z"></path>
@@ -138,6 +163,13 @@
           </svg>
           Continue with Google
         </button>
+        <div class="auth-divider" aria-hidden="true"><span>or continue with email</span></div>
+        <form class="dialog-form" id="auth-form">
+          <label>Email address<input id="auth-email" type="email" autocomplete="email" required></label>
+          <label>Password<input id="auth-password" type="password" minlength="8" autocomplete="current-password" required></label>
+          <p class="form-message" id="auth-message" role="status" aria-live="polite"></p>
+          <button class="button button-primary" id="auth-submit" type="submit">Sign in</button>
+        </form>
         <button class="text-button auth-mode-toggle" id="auth-mode-toggle" type="button">New here? Create an account</button>
       </div>
     </dialog>

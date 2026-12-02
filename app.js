@@ -20,6 +20,7 @@ const titleDialog = document.querySelector("#title-dialog");
 const adminDialog = document.querySelector("#admin-dialog");
 const authForm = document.querySelector("#auth-form");
 const googleAuthButton = document.querySelector("#google-auth-button");
+const googleAuthMessage = document.querySelector("#google-auth-message");
 const titleForm = document.querySelector("#title-form");
 const authMessage = document.querySelector("#auth-message");
 const titleMessage = document.querySelector("#title-message");
@@ -67,7 +68,10 @@ function openDialog(dialog) {
 
 function setActiveNavigation(activeLink) {
   document.querySelectorAll(".nav-link").forEach((link) => {
-    link.classList.toggle("is-active", link === activeLink);
+    const isActive = link === activeLink;
+    link.classList.toggle("is-active", isActive);
+    if (isActive) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
 }
 
@@ -77,6 +81,11 @@ function setGenre(genre) {
     chip.classList.toggle("is-selected", chip.dataset.genre === genre);
   });
   loadTitles();
+}
+
+function setFavoritesOnly(enabled) {
+  favoritesOnly = enabled;
+  favoritesToggle.setAttribute("aria-pressed", String(enabled));
 }
 
 function renderCard(title, favoriteIds) {
@@ -323,6 +332,7 @@ function setAuthMode(mode) {
     : "New here? Create an account";
   document.querySelector("#auth-password").autocomplete = isSignup ? "new-password" : "current-password";
   showFormMessage(authMessage, "");
+  showFormMessage(googleAuthMessage, "");
 }
 
 function openTitleEditor(title = null) {
@@ -480,14 +490,29 @@ document.querySelector("#current-year").textContent = String(new Date().getFullY
 document.querySelectorAll(".filter-chip").forEach((button) => {
   button.addEventListener("click", () => {
     activeType = null;
+    setFavoritesOnly(false);
     setActiveNavigation(null);
     setGenre(button.dataset.genre);
+  });
+});
+
+document.querySelectorAll("[data-genre-link]").forEach((link) => {
+  link.addEventListener("click", () => {
+    activeType = null;
+    setFavoritesOnly(false);
+    activeGenre = link.dataset.genreLink;
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.classList.remove("is-selected");
+    });
+    setActiveNavigation(link);
+    loadTitles();
   });
 });
 
 document.querySelectorAll("[data-filter-link]").forEach((link) => {
   link.addEventListener("click", () => {
     activeType = link.dataset.filterLink;
+    setFavoritesOnly(false);
     activeGenre = "all";
     document.querySelectorAll(".filter-chip").forEach((chip) => {
       chip.classList.toggle("is-selected", chip.dataset.genre === "all");
@@ -497,9 +522,10 @@ document.querySelectorAll("[data-filter-link]").forEach((link) => {
   });
 });
 
-document.querySelectorAll(".nav-link:not([data-filter-link])").forEach((link) => {
+document.querySelectorAll("a.nav-link:not([data-filter-link]):not([data-genre-link])").forEach((link) => {
   link.addEventListener("click", () => {
     activeType = null;
+    setFavoritesOnly(false);
     activeGenre = "all";
     document.querySelectorAll(".filter-chip").forEach((chip) => {
       chip.classList.toggle("is-selected", chip.dataset.genre === "all");
@@ -507,6 +533,11 @@ document.querySelectorAll(".nav-link:not([data-filter-link])").forEach((link) =>
     setActiveNavigation(link);
     loadTitles();
   });
+});
+
+document.querySelector("#sidebar-search").addEventListener("click", (event) => {
+  setActiveNavigation(event.currentTarget);
+  searchInput.focus();
 });
 
 searchInput.addEventListener("input", () => {
@@ -519,8 +550,18 @@ favoritesToggle.addEventListener("click", () => {
     openAuth("signin");
     return;
   }
-  favoritesOnly = !favoritesOnly;
-  favoritesToggle.setAttribute("aria-pressed", String(favoritesOnly));
+  setFavoritesOnly(!favoritesOnly);
+  loadTitles();
+});
+
+document.querySelector("#sidebar-my-space").addEventListener("click", (event) => {
+  setActiveNavigation(event.currentTarget);
+  if (!currentUser) {
+    openAuth("signin");
+    return;
+  }
+  setFavoritesOnly(true);
+  document.querySelector("#browse").scrollIntoView({ behavior: "smooth" });
   loadTitles();
 });
 
@@ -553,6 +594,7 @@ document.querySelector("#auth-mode-toggle").addEventListener("click", () => {
   setAuthMode(authMode === "signin" ? "signup" : "signin");
 });
 googleAuthButton.addEventListener("click", () => {
+  showFormMessage(googleAuthMessage, "");
   if (client) void handleGoogleSignIn();
 });
 document.querySelector("#auth-form").addEventListener("submit", (event) => {
@@ -591,6 +633,7 @@ if (!client) {
   document.querySelector("#auth-button").disabled = true;
   document.querySelector("#create-account-button").disabled = true;
   googleAuthButton.disabled = true;
+  document.querySelector("#sidebar-my-space").disabled = true;
   favoritesToggle.disabled = true;
 } else {
   client.auth.onAuthStateChange(() => {
